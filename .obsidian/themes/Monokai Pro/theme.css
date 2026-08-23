@@ -215,6 +215,24 @@
 }
 
 /* ============================================================
+ * Shared — destructive / warning buttons
+ * ============================================================ */
+.theme-dark button.mod-warning,
+.theme-dark button.mod-destructive,
+.theme-light button.mod-warning,
+.theme-light button.mod-destructive {
+  background-color: var(--mk-red);
+  color: var(--text-on-accent);
+}
+.theme-dark button.mod-warning:hover,
+.theme-dark button.mod-destructive:hover,
+.theme-light button.mod-warning:hover,
+.theme-light button.mod-destructive:hover {
+  background-color: var(--mk-orange);
+  color: var(--text-on-accent);
+}
+
+/* ============================================================
  * Shared — editor CodeMirror token mapping
  * ============================================================ */
 .cm-s-obsidian .cm-comment,
