@@ -1,0 +1,12 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Obsidian — per-session UI state and caches
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/**/data.json
+
+# Obsidian trash
+.trash/

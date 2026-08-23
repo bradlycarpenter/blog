@@ -1,0 +1,283 @@
+/*
+ * Monokai Pro for Obsidian
+ * Dark  : Filter Spectrum
+ * Light : Filter Sun
+ * Inspired by monokai-pro.nvim (loctvl842) and zedokai (slymax).
+ * Based on the Monokai Pro color scheme by Monokai. https://monokai.pro/
+ */
+
+/* ============================================================
+ * Dark — Filter Spectrum
+ * ============================================================ */
+.theme-dark {
+  color-scheme: dark;
+
+  --mk-dark2: #131313;
+  --mk-dark1: #191919;
+  --mk-bg: #222222;
+  --mk-bg-alt: #282828;
+  --mk-surface: #363537;
+  --mk-text: #f7f1ff;
+  --mk-red: #fc618d;
+  --mk-orange: #fd9353;
+  --mk-yellow: #fce566;
+  --mk-green: #7bd88f;
+  --mk-cyan: #5ad4e6;
+  --mk-purple: #948ae3;
+  --mk-dimmed1: #bab6c0;
+  --mk-dimmed2: #8b888f;
+  --mk-dimmed3: #69676c;
+  --mk-dimmed4: #525053;
+  --mk-dimmed5: #363537;
+  --mk-border: #3c3c3c;
+
+  --accent-h: 343;
+  --accent-s: 96%;
+  --accent-l: 68%;
+
+  --background-primary: var(--mk-bg);
+  --background-primary-alt: var(--mk-bg-alt);
+  --background-secondary: var(--mk-dark1);
+  --background-secondary-alt: var(--mk-dark2);
+  --background-modifier-hover: rgba(247, 241, 255, 0.05);
+  --background-modifier-active-hover: rgba(247, 241, 255, 0.08);
+  --background-modifier-border: var(--mk-border);
+  --background-modifier-border-hover: var(--mk-dimmed4);
+  --background-modifier-border-focus: var(--mk-dimmed3);
+  --background-modifier-error: rgba(252, 97, 141, 0.2);
+  --background-modifier-error-hover: rgba(252, 97, 141, 0.3);
+  --background-modifier-success: rgba(123, 216, 143, 0.2);
+  --background-modifier-form-field: var(--mk-dark1);
+
+  --text-normal: var(--mk-text);
+  --text-muted: var(--mk-dimmed1);
+  --text-faint: var(--mk-dimmed2);
+  --text-on-accent: var(--mk-bg);
+  --text-error: var(--mk-red);
+  --text-success: var(--mk-green);
+  --text-warning: var(--mk-orange);
+  --text-accent: var(--mk-cyan);
+  --text-accent-hover: #7fdfec;
+  --text-selection: rgba(82, 80, 83, 0.55);
+  --text-highlight-bg: rgba(252, 229, 102, 0.28);
+
+  --interactive-normal: var(--mk-bg-alt);
+  --interactive-hover: var(--mk-surface);
+  --interactive-accent: var(--mk-red);
+  --interactive-accent-hover: var(--mk-orange);
+
+  --caret-color: var(--mk-dimmed1);
+  --hr-color: var(--mk-border);
+  --blockquote-border-color: var(--mk-purple);
+  --blockquote-color: var(--mk-dimmed1);
+
+  --tag-color: var(--mk-cyan);
+  --tag-background: rgba(90, 212, 230, 0.12);
+  --tag-color-hover: var(--mk-cyan);
+  --tag-background-hover: rgba(90, 212, 230, 0.22);
+
+  --code-normal: var(--mk-text);
+  --code-background: var(--mk-dark1);
+  --code-comment: var(--mk-dimmed3);
+  --code-keyword: var(--mk-red);
+  --code-function: var(--mk-green);
+  --code-property: var(--mk-text);
+  --code-tag: var(--mk-red);
+  --code-string: var(--mk-yellow);
+  --code-value: var(--mk-purple);
+  --code-operator: var(--mk-red);
+  --code-punctuation: var(--mk-dimmed2);
+  --code-important: var(--mk-orange);
+
+  --h1-color: var(--mk-red);
+  --h2-color: var(--mk-orange);
+  --h3-color: var(--mk-yellow);
+  --h4-color: var(--mk-green);
+  --h5-color: var(--mk-cyan);
+  --h6-color: var(--mk-purple);
+
+  --checkbox-color: var(--mk-green);
+  --checkbox-color-hover: var(--mk-green);
+  --checkbox-border-color: var(--mk-dimmed3);
+  --list-marker-color: var(--mk-purple);
+  --scrollbar-thumb-bg: rgba(186, 182, 192, 0.15);
+  --scrollbar-active-thumb-bg: rgba(247, 241, 255, 0.35);
+
+  --graph-line: var(--mk-border);
+  --graph-node: var(--mk-dimmed1);
+  --graph-node-focused: var(--mk-red);
+  --graph-node-tag: var(--mk-cyan);
+  --graph-node-attachment: var(--mk-green);
+}
+
+/* ============================================================
+ * Light — Filter Sun
+ * ============================================================ */
+.theme-light {
+  color-scheme: light;
+
+  --mk-dark2: #d3cdcc;
+  --mk-dark1: #ede7e5;
+  --mk-bg: #faf4f2;
+  --mk-bg-alt: #f2edeb;
+  --mk-surface: #fefaf9;
+  --mk-text: #29242a;
+  --mk-red: #e14775;
+  --mk-orange: #e16032;
+  --mk-yellow: #cc7a0a;
+  --mk-green: #269d69;
+  --mk-cyan: #1c8ca8;
+  --mk-purple: #7058be;
+  --mk-dimmed1: #706b6e;
+  --mk-dimmed2: #918c8e;
+  --mk-dimmed3: #a59fa0;
+  --mk-dimmed4: #bfb9ba;
+  --mk-dimmed5: #d3cdcc;
+  --mk-border: #d2cdcb;
+
+  --accent-h: 342;
+  --accent-s: 72%;
+  --accent-l: 58%;
+
+  --background-primary: var(--mk-bg);
+  --background-primary-alt: var(--mk-bg-alt);
+  --background-secondary: var(--mk-bg-alt);
+  --background-secondary-alt: #e5e0de;
+  --background-modifier-hover: rgba(41, 36, 42, 0.05);
+  --background-modifier-active-hover: rgba(41, 36, 42, 0.08);
+  --background-modifier-border: var(--mk-border);
+  --background-modifier-border-hover: var(--mk-dimmed4);
+  --background-modifier-border-focus: var(--mk-dimmed3);
+  --background-modifier-error: rgba(225, 71, 117, 0.18);
+  --background-modifier-error-hover: rgba(225, 71, 117, 0.28);
+  --background-modifier-success: rgba(38, 157, 105, 0.18);
+  --background-modifier-form-field: #ffffff;
+
+  --text-normal: var(--mk-text);
+  --text-muted: var(--mk-dimmed1);
+  --text-faint: var(--mk-dimmed2);
+  --text-on-accent: var(--mk-bg);
+  --text-error: var(--mk-red);
+  --text-success: var(--mk-green);
+  --text-warning: var(--mk-orange);
+  --text-accent: var(--mk-cyan);
+  --text-accent-hover: #157488;
+  --text-selection: rgba(191, 185, 186, 0.55);
+  --text-highlight-bg: rgba(204, 122, 10, 0.22);
+
+  --interactive-normal: var(--mk-bg-alt);
+  --interactive-hover: #e5e0de;
+  --interactive-accent: var(--mk-red);
+  --interactive-accent-hover: var(--mk-orange);
+
+  --caret-color: var(--mk-dimmed1);
+  --hr-color: var(--mk-border);
+  --blockquote-border-color: var(--mk-purple);
+  --blockquote-color: var(--mk-dimmed1);
+
+  --tag-color: var(--mk-cyan);
+  --tag-background: rgba(28, 140, 168, 0.12);
+  --tag-color-hover: var(--mk-cyan);
+  --tag-background-hover: rgba(28, 140, 168, 0.22);
+
+  --code-normal: var(--mk-text);
+  --code-background: var(--mk-bg-alt);
+  --code-comment: var(--mk-dimmed3);
+  --code-keyword: var(--mk-red);
+  --code-function: var(--mk-green);
+  --code-property: var(--mk-text);
+  --code-tag: var(--mk-red);
+  --code-string: var(--mk-yellow);
+  --code-value: var(--mk-purple);
+  --code-operator: var(--mk-red);
+  --code-punctuation: var(--mk-dimmed2);
+  --code-important: var(--mk-orange);
+
+  --h1-color: var(--mk-red);
+  --h2-color: var(--mk-orange);
+  --h3-color: var(--mk-yellow);
+  --h4-color: var(--mk-green);
+  --h5-color: var(--mk-cyan);
+  --h6-color: var(--mk-purple);
+
+  --checkbox-color: var(--mk-green);
+  --checkbox-color-hover: var(--mk-green);
+  --checkbox-border-color: var(--mk-dimmed3);
+  --list-marker-color: var(--mk-purple);
+  --scrollbar-thumb-bg: rgba(112, 107, 110, 0.15);
+  --scrollbar-active-thumb-bg: rgba(41, 36, 42, 0.35);
+
+  --graph-line: var(--mk-border);
+  --graph-node: var(--mk-dimmed1);
+  --graph-node-focused: var(--mk-red);
+  --graph-node-tag: var(--mk-cyan);
+  --graph-node-attachment: var(--mk-green);
+}
+
+/* ============================================================
+ * Shared — editor CodeMirror token mapping
+ * ============================================================ */
+.cm-s-obsidian .cm-comment,
+.markdown-source-view .cm-comment { color: var(--code-comment); font-style: italic; }
+.cm-s-obsidian .cm-keyword { color: var(--code-keyword); }
+.cm-s-obsidian .cm-atom { color: var(--code-value); }
+.cm-s-obsidian .cm-number { color: var(--code-value); }
+.cm-s-obsidian .cm-def { color: var(--code-function); }
+.cm-s-obsidian .cm-variable { color: var(--code-normal); }
+.cm-s-obsidian .cm-variable-2 { color: var(--mk-orange); }
+.cm-s-obsidian .cm-variable-3,
+.cm-s-obsidian .cm-type { color: var(--mk-cyan); }
+.cm-s-obsidian .cm-property { color: var(--code-property); }
+.cm-s-obsidian .cm-operator { color: var(--code-operator); }
+.cm-s-obsidian .cm-string { color: var(--code-string); }
+.cm-s-obsidian .cm-string-2 { color: var(--code-string); }
+.cm-s-obsidian .cm-meta { color: var(--code-value); }
+.cm-s-obsidian .cm-qualifier { color: var(--mk-cyan); }
+.cm-s-obsidian .cm-builtin { color: var(--code-value); }
+.cm-s-obsidian .cm-bracket { color: var(--code-punctuation); }
+.cm-s-obsidian .cm-tag { color: var(--code-tag); }
+.cm-s-obsidian .cm-attribute { color: var(--mk-cyan); font-style: italic; }
+.cm-s-obsidian .cm-header-1,
+.cm-s-obsidian .HyperMD-header-1 { color: var(--h1-color); }
+.cm-s-obsidian .cm-header-2,
+.cm-s-obsidian .HyperMD-header-2 { color: var(--h2-color); }
+.cm-s-obsidian .cm-header-3,
+.cm-s-obsidian .HyperMD-header-3 { color: var(--h3-color); }
+.cm-s-obsidian .cm-header-4,
+.cm-s-obsidian .HyperMD-header-4 { color: var(--h4-color); }
+.cm-s-obsidian .cm-header-5,
+.cm-s-obsidian .HyperMD-header-5 { color: var(--h5-color); }
+.cm-s-obsidian .cm-header-6,
+.cm-s-obsidian .HyperMD-header-6 { color: var(--h6-color); }
+.cm-s-obsidian .cm-link { color: var(--text-accent); }
+.cm-s-obsidian .cm-url { color: var(--mk-green); }
+
+/* ============================================================
+ * Shared — reading view code block highlighting (Prism)
+ * ============================================================ */
+.token.comment,
+.token.prolog,
+.token.cdata { color: var(--code-comment); font-style: italic; }
+.token.punctuation { color: var(--code-punctuation); }
+.token.property,
+.token.symbol,
+.token.deleted { color: var(--code-tag); }
+.token.boolean,
+.token.number,
+.token.constant { color: var(--code-value); }
+.token.selector,
+.token.string,
+.token.char,
+.token.attr-value,
+.token.inserted { color: var(--code-string); }
+.token.operator,
+.token.entity,
+.token.url { color: var(--code-operator); }
+.token.keyword,
+.token.rule { color: var(--code-keyword); }
+.token.function,
+.token.class-name { color: var(--code-function); }
+.token.tag { color: var(--code-tag); }
+.token.attr-name { color: var(--mk-cyan); font-style: italic; }
+.token.regex,
+.token.important { color: var(--code-important); }
