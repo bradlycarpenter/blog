@@ -7,6 +7,7 @@ const isLocal = process.env.LOCAL_STATE === "1"
 
 export const Website = Cloudflare.Website.EffectUI("Website", {
   name: "blog",
+  domain: isLocal ? null : "bradcarpenter.dev",
   cache: { enabled: true },
   env: {
     CONTENT_REPOSITORY: "bradlycarpenter/blog",
