@@ -16,6 +16,24 @@ export const page = stylex.create({
   up: { alignSelf: "flex-start", marginBlock: -8, paddingBlock: 8, color: { default: color.dim, ":hover": color["--mark"] } }
 })
 
+const appear = stylex.keyframes({ from: { opacity: 0 } })
+const blink = stylex.keyframes({ "50%": { opacity: 0 } })
+
+export const loading = stylex.create({
+  line: { animationName: appear, animationDuration: "1ms", animationDelay: "150ms", animationFillMode: "backwards" },
+  cursor: {
+    display: "inline-block",
+    width: "1ch",
+    height: "1.2em",
+    verticalAlign: "text-bottom",
+    backgroundColor: color.dim,
+    animationName: { default: blink, "@media (prefers-reduced-motion: reduce)": "none" },
+    animationDuration: "1s",
+    animationTimingFunction: "steps(1)",
+    animationIterationCount: "infinite"
+  }
+})
+
 export const symbol = stylex.create({
   mark: { color: color["--mark"] },
   dim: { color: color.dim }

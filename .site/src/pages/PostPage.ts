@@ -4,6 +4,8 @@ import { AsyncResult } from "effect/reactivity"
 import { Component, Head } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { GetPost } from "../blog/queries/GetPost.ts"
+import { Failed } from "../components/Failed.ts"
+import { Loading } from "../components/Loading.ts"
 import { Missing } from "../components/Missing.ts"
 import { Prose } from "../components/Prose.ts"
 import { Mark } from "../components/symbols.ts"
@@ -31,9 +33,9 @@ export const PostPageNoDeps = Html.component({
   },
   view: (h) =>
     AsyncResult.builder(h.queries.post)
-      .onInitial(() => h.p.attr("aria-busy", "true"))
+      .onInitial(() => Loading(h, { isHome: h.props.slug === HOME_SLUG }))
       .onErrorTag("PostNotFound", () => Missing(h))
-      .onFailure(() => h.p.attr("role", "alert").children("This post couldn’t be loaded."))
+      .onFailure(() => Failed(h, { isHome: h.props.slug === HOME_SLUG }))
       .onSuccess((post) =>
         h.article.attrs(stylex.attrs(page.column)).children(
           ...post.slug === HOME_SLUG ? [] : [UpLink(h), h.h1(Mark(h, "# "), post.title)],
