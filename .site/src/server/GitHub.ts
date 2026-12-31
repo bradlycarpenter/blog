@@ -36,6 +36,8 @@ export const logUnavailable = ({ operation, rateLimitRemaining, reason, retryAft
   })
 
 const RATE_LIMITED = 429
+const API_TOKEN_REFUSED = 401
+const RAW_TOKEN_REFUSED = 404
 
 const Tree = Schema.Struct({
   tree: Schema.Array(Schema.Struct({ path: Schema.String, type: Schema.String, sha: Schema.String }))
@@ -63,36 +65,52 @@ export class GitHub extends Context.Service<GitHub, {
       GitHub,
       Effect.gen(function*() {
         const isAnonymous = Redacted.value(options.token) === ""
-        const client = (yield* HttpClient.HttpClient).pipe(
-          HttpClient.mapRequest((request) =>
-            request.pipe(
-              HttpClientRequest.setHeader("user-agent", "obsidian-blog"),
-              isAnonymous ? (request) => request : HttpClientRequest.bearerToken(options.token)
-            )
-          ),
+        const anonymous = (yield* HttpClient.HttpClient).pipe(
+          HttpClient.mapRequest(HttpClientRequest.setHeader("user-agent", "obsidian-blog")),
           HttpClient.filterStatusOk,
           HttpClient.retry({
             times: 2,
             while: (error) => HttpClient.isTransientError(error) && error.response?.status !== RATE_LIMITED
           })
         )
+        const authorized = HttpClient.mapRequest(anonymous, HttpClientRequest.bearerToken(options.token))
+        const get = (
+          operation: "head" | "files" | "read",
+          url: string,
+          request?: HttpClientRequest.Options.NoUrl
+        ) => {
+          if (isAnonymous) return anonymous.get(url, request)
+          const refusal = operation === "read" ? RAW_TOKEN_REFUSED : API_TOKEN_REFUSED
+          return Effect.catchIf(
+            authorized.get(url, request),
+            (error) => error.response?.status === refusal,
+            (error) =>
+              Effect.andThen(
+                Effect.logWarning("GitHub may have refused CONTENT_TOKEN, trying without it", {
+                  operation,
+                  status: error.response?.status
+                }),
+                anonymous.get(url, request)
+              )
+          )
+        }
         const api = `https://api.github.com/repos/${options.repository}`
         const raw = `https://raw.githubusercontent.com/${options.repository}`
         const unavailable = (operation: "head" | "files" | "read") =>
           Effect.mapError((cause: unknown) => GitHubUnavailable.from(operation, cause))
 
         return GitHub.of({
-          head: client.get(`${api}/commits/${encodeURIComponent(options.branch)}`, {
+          head: get("head", `${api}/commits/${encodeURIComponent(options.branch)}`, {
             headers: { accept: "application/vnd.github.sha" }
           }).pipe(Effect.flatMap((response) => response.text), unavailable("head")),
           files: (commit) =>
-            client.get(`${api}/git/trees/${commit}`, { urlParams: { recursive: "1" } }).pipe(
+            get("files", `${api}/git/trees/${commit}`, { urlParams: { recursive: "1" } }).pipe(
               Effect.flatMap(Response.schemaBodyJson(Tree)),
               Effect.map(({ tree }) => tree.filter(({ type }) => type === "blob")),
               unavailable("files")
             ),
           read: (commit, path) =>
-            client.get(`${raw}/${commit}/${path.split("/").map(encodeURIComponent).join("/")}`).pipe(unavailable("read"))
+            get("read", `${raw}/${commit}/${path.split("/").map(encodeURIComponent).join("/")}`).pipe(unavailable("read"))
         })
       })
     )

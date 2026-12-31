@@ -42,7 +42,7 @@ Pushing a change in `.site` to `master` deploys through
 |---|---|---|
 | `CLOUDFLARE_ACCOUNT_ID` | yes | the account to deploy to |
 | `CLOUDFLARE_API_TOKEN` | yes | edit access to Workers Scripts, Secrets Store and Account Settings |
-| `CONTENT_TOKEN` | recommended | a fine-grained GitHub token with read-only Contents access to this repository. Without one, GitHub counts requests per IP address, and Cloudflare's addresses are shared with other sites |
+| `CONTENT_TOKEN` | in production | a fine-grained GitHub token with read-only Contents access to this repository. Without one, GitHub limits requests per IP address, and Cloudflare's addresses are shared, so uncached pages answer 503 |
 | `WEBHOOK_SECRET` | recommended | publishing a note as soon as it is pushed |
 
 The Worker gets its secrets when it is deployed, so after adding or changing one,
@@ -55,10 +55,12 @@ about five minutes.
 
 ## When GitHub is slow or down
 
-- Pages are cached by Cloudflare. The commit and file list are looked up at most
+- Pages are cached by Cloudflare for up to about five minutes. The commit and file list are looked up at most
   about once a minute, and shared by the whole site.
 - If GitHub refuses or fails, the last known commit keeps being served. A page
   nobody has opened before can still answer 503.
+- If GitHub refuses `CONTENT_TOKEN`, the Worker tries again without it, which
+  works while the repository is public.
 - A browser that has to wait sees a loading state. Crawlers get the whole page.
 - Every failure is logged as `GitHub unavailable`, with the status and the
   `x-ratelimit-remaining` and `retry-after` headers.
