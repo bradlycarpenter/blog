@@ -4,4 +4,4 @@ import { AppRoute } from "../routes.ts"
 import { page } from "../styles/shared.ts"
 
 export const UpLink = <Msg,>(h: Html.H<Msg>) =>
-  h.a.attrs(stylex.attrs(page.up)).attrs({ href: AppRoute.Index.href(), "aria-label": "All posts" }).children("../")
+  h.a.attrs(stylex.attrs(page.up)).attrs({ href: AppRoute.Index.href(), "aria-label": "Home" }).children("../")

@@ -13,13 +13,14 @@ const vault = openVault([
   "Notes/Test note.md",
   "attachments/My photo.png"
 ].map(file))
-const [first] = vault.notes
+const first = vault.notes.find(({ path }) => path === "Test note.md")
 const parse = (source: string) => parseNote(source, first!, vault)
 const blocks = (source: string) => Markdown.encodeDocument(parse(source).document).blocks
 
 describe("vault", () => {
   it("publishes notes outside hidden folders under unique slugs", () => {
     expect(vault.notes.map(({ path, slug }) => [path, slug])).toEqual([
+      ["README.md", "README"],
       ["Test note.md", "test-note"],
       ["Notes/Café & Co.md", "cafe-co"],
       ["Notes/Test note.md", "notes-test-note"]
@@ -36,14 +37,14 @@ describe("vault", () => {
 })
 
 describe("properties", () => {
-  it("reads title, date and draft", () => {
-    const note = parse("---\ntitle: Hello\ndate: 2026-12-31T10:00\ndraft: true\n---\nBody")
-    expect(note).toMatchObject({ title: "Hello", date: "2026-12-31", isDraft: true })
+  it("reads title and draft", () => {
+    const note = parse("---\ntitle: Hello\ndraft: true\n---\nBody")
+    expect(note).toMatchObject({ title: "Hello", isDraft: true })
     expect(note.document.blocks).toHaveLength(1)
   })
 
   it("falls back to the file name, and survives broken or missing properties", () => {
-    expect(parse("Body")).toMatchObject({ title: "Test note", date: null, isDraft: false })
+    expect(parse("Body")).toMatchObject({ title: "Test note", isDraft: false })
     expect(parse("---\n: [\n---\nBody")).toMatchObject({ title: "Test note", isDraft: false })
     expect(parse("---\n---\nBody").document.blocks).toHaveLength(1)
   })
@@ -64,6 +65,18 @@ describe("syntax", () => {
         ]
       }
     ])
+  })
+
+  it.each([
+    ["Test%20note.md", "/test-note"],
+    ["./Test%20note.md#A%20part", "/test-note#a-part"],
+    ["/Notes/Test%20note.md", "/notes-test-note"],
+    ["/cafe-co", "/cafe-co"],
+    ["README.md", "/"],
+    ["/", "/"],
+    ["https://a.b/c", "https://a.b/c"]
+  ])("resolves the markdown link %s", (target, url) => {
+    expect(blocks(`[x](${target})`)).toMatchObject([{ content: [{ _tag: "Link", url }] }])
   })
 
   it("points embeds and markdown images at cached media", () => {

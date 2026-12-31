@@ -23,7 +23,6 @@ export const symbol = stylex.create({
 
 export const row = stylex.create({
   root: { display: "flex", gap: "1ch" },
-  post: { paddingBlock: 6 },
   marker: { flex: "none", whiteSpace: "pre" },
   body: { flex: 1, minWidth: 0 },
   quote: { display: "flex", flex: 1, flexDirection: "column", gap: BLOCK_GAP, minWidth: 0 }

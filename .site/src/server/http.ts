@@ -4,6 +4,7 @@ import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
 import { Posts } from "../blog/services/Posts.ts"
 import { Api } from "../domain/blog/Api.ts"
+import { HOME_SLUG } from "../domain/blog/slug.ts"
 import { AppRoute } from "../routes.ts"
 import { GitHub } from "./GitHub.ts"
 import { Notes } from "./Notes.ts"
@@ -57,7 +58,7 @@ export const StatusOfPost = HttpRouter.middleware(
     const posts = yield* Posts
     const load = (route: AppRoute) =>
       AppRoute.match(route, {
-        Index: () => Effect.asVoid(posts.list),
+        Index: () => Effect.asVoid(posts.get(HOME_SLUG)),
         Post: ({ params }) => Effect.asVoid(posts.get(params.slug)),
         NotFound: () => Effect.void
       })
@@ -83,7 +84,6 @@ const PostsHandlers = HttpApiBuilder.group(
   Effect.fn(function*(handlers) {
     const posts = yield* Posts
     return handlers.handleAll({
-      list: () => posts.list,
       get: ({ params }) => posts.get(params.slug)
     })
   })

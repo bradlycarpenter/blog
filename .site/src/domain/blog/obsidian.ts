@@ -3,7 +3,7 @@ import { Yaml } from "effect/encoding"
 import { type Markdown, MarkdownParser } from "effect/ui/html"
 import { InlineIslands, plainText } from "./document.ts"
 import type { Post } from "./Post.ts"
-import { slugify } from "./slug.ts"
+import { HOME_SLUG, slugify } from "./slug.ts"
 import { findFile, type Note, type Vault } from "./vault.ts"
 
 export interface ParsedNote extends Omit<Post, "code"> {
@@ -20,8 +20,6 @@ const readProperties = (yaml: string): Readonly<Record<string, unknown>> =>
 
 const readText = (value: unknown): string | null =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : typeof value === "number" ? `${value}` : null
-
-const readDate = (value: unknown): string | null => readText(value)?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? null
 
 const encodeTarget = (target: string): string => target.split("/").map(encodeURIComponent).join("/")
 
@@ -89,6 +87,13 @@ const decode = (url: string): string => {
   }
 }
 
+const findNote = (from: Note, vault: Vault, target: string): Note | undefined =>
+  target === "/"
+    ? vault.notes.find(({ slug }) => slug === HOME_SLUG)
+    : findFile(vault.notes, from.path, target) ?? vault.notes.find(({ slug }) => `/${slug}` === target)
+
+const notePath = ({ slug }: Note): string => slug === HOME_SLUG ? "/" : `/${encodeURIComponent(slug)}`
+
 const resolveInlines = (
   content: ReadonlyArray<Markdown.Inline>,
   note: Note,
@@ -113,10 +118,10 @@ const resolveInlines = (
         const [path = "", heading] = inline.url.split("#")
         const anchor = heading === undefined ? "" : `#${slugify(decode(heading))}`
         if (path === "") return [{ ...inline, url: anchor, content: resolved }]
-        const target = findFile(vault.notes, note.path, decode(path))
+        const target = findNote(note, vault, decode(path))
         return target === undefined
           ? resolved
-          : [{ ...inline, url: `/${encodeURIComponent(target.slug)}${anchor}`, content: resolved }]
+          : [{ ...inline, url: `${notePath(target)}${anchor}`, content: resolved }]
       }
       default:
         return [{ ...inline, content: resolveInlines(inline.content, note, vault) }]
@@ -207,7 +212,6 @@ export const parseNote = (source: string, note: Note, vault: Vault): ParsedNote 
   return {
     slug: note.slug,
     title: readText(properties.title) ?? note.name,
-    date: readDate(properties.date) ?? readDate(properties.created),
     description: readText(properties.description),
     isDraft: properties.draft === true || properties.publish === false,
     document: { blocks: resolveBlocks(document.blocks, note, vault) }

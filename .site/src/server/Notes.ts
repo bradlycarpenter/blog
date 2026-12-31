@@ -2,13 +2,12 @@ import { Clock, Context, Effect, Layer, Option } from "effect"
 import { Posts } from "../blog/services/Posts.ts"
 import { codeBlocksIn } from "../domain/blog/document.ts"
 import { parseNote, type ParsedNote } from "../domain/blog/obsidian.ts"
-import { newestFirst, PostNotFound, PostsUnavailable } from "../domain/blog/Post.ts"
+import { PostNotFound, PostsUnavailable } from "../domain/blog/Post.ts"
 import { type Note, openVault, type Vault } from "../domain/blog/vault.ts"
 import { GitHub, GitHubUnavailable } from "./GitHub.ts"
 import { highlight } from "./highlight.ts"
 
 const HEAD_LIFETIME_MILLIS = 1000
-const CONCURRENT_READS = 6
 
 export interface Snapshot {
   readonly commit: string
@@ -78,13 +77,6 @@ export const PostsFromNotes = Layer.effect(
   Effect.gen(function*() {
     const notes = yield* Notes
     return Posts.of({
-      list: Effect.gen(function*() {
-        const { read, vault } = yield* notes.snapshot
-        const parsed = yield* Effect.forEach(vault.notes, read, { concurrency: CONCURRENT_READS })
-        return newestFirst(
-          parsed.filter(({ isDraft }) => !isDraft).map(({ date, slug, title }) => ({ date, slug, title }))
-        )
-      }).pipe(unavailable),
       get: Effect.fnUntraced(function*(slug: string) {
         const { read, vault } = yield* notes.snapshot
         const note = vault.notes.find((note) => note.slug === slug)

@@ -13,8 +13,9 @@ vi.stubGlobal("BUILD_ID", "build")
 
 const SECRET = "webhook-secret"
 const files: Record<string, string> = {
-  "Hello world.md": "---\ndate: 2026-12-30\n---\nHi [[Second]]",
-  "Second.md": "---\ndate: 2026-12-31\n---\nMore",
+  "README.md": "# Welcome\n\n[Read this](Hello%20world.md)",
+  "Hello world.md": "Hi [[Second]]",
+  "Second.md": "More",
   "Secret plan.md": "---\ndraft: true\n---\nShh",
   "cat.svg": "<svg/>"
 }
@@ -59,11 +60,12 @@ beforeEach(() => {
 })
 
 describe("pages", () => {
-  it("lists posts newest first, without drafts", async () => {
+  it("shows only what README.md says on the home page", async () => {
     const html = await (await blog.fetch("/")).text()
-    expect(html.indexOf("Second")).toBeGreaterThan(-1)
-    expect(html.indexOf("Second")).toBeLessThan(html.indexOf("Hello world"))
-    expect(html).not.toContain("Secret plan")
+    expect(html).toContain(">Brad</title>")
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(html).toMatch(/href="\/hello-world"[^>]*>Read this/)
+    expect(html).not.toMatch(/Second|\.\.\//)
   })
 
   it("renders a post with its links and title", async () => {
@@ -92,7 +94,7 @@ describe("caching", () => {
 
   it("never caches an outage", async () => {
     blog.state.isDown = true
-    for (const path of ["/", "/hello-world", "/api/posts", "/media/s-c/cat.svg"]) {
+    for (const path of ["/", "/hello-world", "/api/posts/second", "/media/s-c/cat.svg"]) {
       const response = await blog.fetch(path)
       expect([path, response.status, response.headers.get("cache-control")]).toEqual([path, 503, "no-store"])
     }

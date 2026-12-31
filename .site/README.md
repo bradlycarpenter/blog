@@ -5,19 +5,24 @@ Cloudflare Worker reads the notes and images from GitHub and caches the pages.
 
 ## Write
 
-Every `.md` file outside a hidden folder is a post, except the root `README.md`.
-All properties are optional:
+`README.md` at the root of the repository is the home page, shown exactly as
+written. Link to other notes from it with markdown links or wikilinks:
+
+```md
+[Test note](Test%20note.md)
+[[Test note]]
+```
+
+Every other `.md` file outside a hidden folder is a page, linked or not. All
+properties are optional:
 
 ```yaml
 ---
 title: Defaults to the file name
-date: 2026-12-31
 description: Shown by search engines
 draft: true
 ---
 ```
-
-Posts are sorted by `date`, newest first.
 
 ## Run it
 

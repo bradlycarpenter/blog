@@ -1,4 +1,5 @@
-import { slugify } from "./slug.ts"
+import { SITE_NAME } from "../../site.ts"
+import { HOME_SLUG, slugify } from "./slug.ts"
 
 export interface VaultFile {
   readonly path: string
@@ -15,6 +16,7 @@ export interface Vault {
   readonly images: ReadonlyArray<VaultFile>
 }
 
+const HOME = "readme.md"
 const IMAGE = /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i
 const NOTE = /\.md$/i
 
@@ -25,9 +27,10 @@ export const openVault = (files: ReadonlyArray<VaultFile>): Vault => {
   const visible = files.filter(({ path }) => !isHidden(path))
   const taken = new Set<string>()
   const notes = visible
-    .filter(({ path }) => NOTE.test(path) && path.toLowerCase() !== "readme.md")
+    .filter(({ path }) => NOTE.test(path))
     .toSorted((a, b) => a.path.split("/").length - b.path.split("/").length || a.path.localeCompare(b.path))
     .flatMap(({ path, sha }): ReadonlyArray<Note> => {
+      if (path.toLowerCase() === HOME) return [{ path, sha, slug: HOME_SLUG, name: SITE_NAME }]
       const withoutExtension = path.replace(NOTE, "")
       const name = basename(withoutExtension)
       const slug = [slugify(name), slugify(withoutExtension)].find((slug) => slug !== "" && !taken.has(slug))

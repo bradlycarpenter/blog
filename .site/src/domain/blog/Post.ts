@@ -1,13 +1,6 @@
 import { Schema } from "effect"
 import { Markdown } from "effect/ui/html"
 
-export const PostSummary = Schema.Struct({
-  slug: Schema.String,
-  title: Schema.String,
-  date: Schema.NullOr(Schema.String)
-})
-export type PostSummary = typeof PostSummary.Type
-
 export const TokenKind = Schema.Literals([
   "plain",
   "dim",
@@ -24,7 +17,8 @@ export const CodeToken = Schema.Struct({ kind: TokenKind, text: Schema.String })
 export type CodeToken = typeof CodeToken.Type
 
 export const Post = Schema.Struct({
-  ...PostSummary.fields,
+  slug: Schema.String,
+  title: Schema.String,
   description: Schema.NullOr(Schema.String),
   document: Markdown.Document,
   code: Schema.Array(Schema.Array(CodeToken))
@@ -42,6 +36,3 @@ export class PostsUnavailable extends Schema.TaggedError<PostsUnavailable>()(
   {},
   { httpApiStatus: 503 }
 ) {}
-
-export const newestFirst = (posts: ReadonlyArray<PostSummary>): ReadonlyArray<PostSummary> =>
-  posts.toSorted((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || a.title.localeCompare(b.title))
