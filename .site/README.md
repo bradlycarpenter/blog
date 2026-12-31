@@ -35,13 +35,13 @@ bun run test
 
 ## Deploy it
 
-Pushing a change in `.site` to `master` deploys through
+The site is served at https://bradcarpenter.dev. Pushing a change in `.site` to `master` deploys through
 `.github/workflows/deploy.yml`. Repository secrets:
 
 | Secret | Needed | For |
 |---|---|---|
 | `CLOUDFLARE_ACCOUNT_ID` | yes | the account to deploy to |
-| `CLOUDFLARE_API_TOKEN` | yes | edit access to Workers Scripts, Secrets Store and Account Settings |
+| `CLOUDFLARE_API_TOKEN` | yes | edit access to Workers Scripts, Secrets Store and Account Settings, and to Workers Routes on the `bradcarpenter.dev` zone |
 | `CONTENT_TOKEN` | in production | a fine-grained GitHub token with read-only Contents access to this repository. Without one, GitHub limits requests per IP address, and Cloudflare's addresses are shared, so uncached pages answer 503 |
 | `WEBHOOK_SECRET` | recommended | publishing a note as soon as it is pushed |
 
