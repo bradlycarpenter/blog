@@ -24,7 +24,7 @@ const KEY = "shared-key"
 
 const start = (options: { readonly isShared?: boolean } = {}) => {
   const requests: Array<string> = []
-  const state = { commit: "c1", isDown: false, refusal: undefined as number | undefined, delay: 0 }
+  const state = { commit: "c1", isDown: false, refusal: undefined as number | undefined, delay: 0, isTokenRevoked: false }
   const purge = vi.fn(async () => ({ success: true }))
   const invalidate = vi.fn(async () => ({ success: true }))
   const client = HttpClient.make((request, url) => {
@@ -38,6 +38,9 @@ const start = (options: { readonly isShared?: boolean } = {}) => {
         state.delay
       )
     if (state.refusal !== undefined) return respond("", state.refusal)
+    if (state.isTokenRevoked && request.headers.authorization !== undefined) {
+      return respond("", url.hostname === "api.github.com" ? 401 : 404)
+    }
     if (state.isDown) return respond("", 404)
     if (url.pathname.includes("/commits/")) return respond(state.commit)
     if (url.pathname.includes("/git/trees/")) {
@@ -136,7 +139,11 @@ describe("requests that can't name a note", () => {
   )
 })
 
-describe.each([403, 429])("GitHub answering %s", (refusal) => {
+describe.each([
+  { refusal: 401, attempts: 2 },
+  { refusal: 403, attempts: 1 },
+  { refusal: 429, attempts: 1 }
+])("GitHub answering $refusal", ({ attempts, refusal }) => {
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
@@ -154,7 +161,7 @@ describe.each([403, 429])("GitHub answering %s", (refusal) => {
     blog.state.refusal = refusal
     const response = await blog.fetch("/api/posts/second")
     expect([response.status, response.headers.get("cache-control")]).toEqual([503, "no-store"])
-    expect(blog.requests).toHaveLength(1)
+    expect(blog.requests).toHaveLength(attempts)
     expect(logs()).toContain(`${refusal}`)
     expect(logs()).toContain("x-ratelimit-remaining")
     expect(logs()).toContain("retry-after")
@@ -172,9 +179,28 @@ describe.each([403, 429])("GitHub answering %s", (refusal) => {
       const response = await blog.fetch(path)
       expect([response.status, response.headers.get("etag")]).toEqual([path === "/nope" ? 404 : 200, etag])
     }
-    expect(blog.requests).toHaveLength(1)
+    expect(blog.requests).toHaveLength(attempts)
     expect(logs()).toContain(`${refusal}`)
   })
+})
+
+it("reads a public repository without the token once GitHub refuses it", async () => {
+  vi.spyOn(console, "log").mockImplementation(() => undefined)
+  vi.spyOn(console, "warn").mockImplementation(() => undefined)
+  blog.state.isTokenRevoked = true
+  const response = await blog.fetch("/second")
+  vi.restoreAllMocks()
+  expect(response.status).toBe(200)
+  expect(await response.text()).toContain("More")
+})
+
+it("keeps a cached page for at most five minutes after a push", async () => {
+  const seconds = (header: string | null, directive: string) => Number(header?.match(new RegExp(`${directive}=(\\d+)`))?.[1])
+  const page = (await blog.fetch("/second")).headers.get("cloudflare-cdn-cache-control")
+  const contents = (await blog.fetch(`${sharedPath(KEY)}/contents`)).headers.get("cache-control")
+  expect(
+    seconds(page, "max-age") + seconds(page, "stale-while-revalidate") + seconds(contents, "max-age")
+  ).toBeLessThanOrEqual(300)
 })
 
 describe("loading", () => {

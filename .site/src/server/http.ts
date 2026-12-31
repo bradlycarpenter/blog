@@ -16,7 +16,7 @@ const LOADING_AFTER = "150 millis"
 
 const REVALIDATED = {
   "cache-control": "public, max-age=0, must-revalidate",
-  "cloudflare-cdn-cache-control": "public, max-age=300, stale-while-revalidate=2592000, stale-if-error=2592000",
+  "cloudflare-cdn-cache-control": "public, max-age=60, stale-while-revalidate=180, stale-if-error=2592000",
   "cache-tag": NOTES_TAG
 }
 const FOREVER = { "cache-control": "public, max-age=31536000, immutable" }
