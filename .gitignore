@@ -5,6 +5,8 @@ Thumbs.db
 # Obsidian — per-session UI state and caches
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+.obsidian/workspaces.json
+.obsidian/graph.json
 .obsidian/cache
 .obsidian/plugins/**/data.json
 
